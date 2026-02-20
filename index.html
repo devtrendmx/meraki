@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido | Sistema de Pedidos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #FFF8F0;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-sage {
+            background: #9F522E;
+            box-shadow: 0 10px 20px -5px rgba(159, 82, 46, 0.3);
+        }
+
+        .btn-sage:hover {
+            background: #7a3f23;
+            transform: translateY(-2px);
+        }
+
+        .text-sage {
+            color: #9F522E;
+        }
+
+        .bg-sage {
+            background: #9F522E;
+        }
+
+        .focus-ring:focus-within {
+            box-shadow: 0 0 0 2px rgba(159, 82, 46, 0.2);
+            border-color: #9F522E;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #9F522E;
+            box-shadow: 0 0 0 2px rgba(159, 82, 46, 0.2);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-[#FFF8F0] min-h-screen flex items-center justify-center p-4 bg-[url('https://images.unsplash.com/photo-1540914124281-342587941389?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')] bg-cover bg-center">
+    <div class="absolute inset-0 bg-[#FFF8F0]/60 backdrop-blur-[1px]"></div>
+
+    <div class="glass relative z-10 w-full max-w-md p-6 sm:p-8 rounded-[3rem] shadow-2xl animate-fade-in-up">
+        <div class="text-center mb-10">
+            <div class="w-20 sm:w-24 h-20 sm:h-24 mx-auto mb-6 transition-transform hover:scale-105 duration-500">
+                <img src="assets/logo.png" alt="Logo" class="w-full h-full object-contain filter drop-shadow-md">
+            </div>
+            <h1 class="text-6xl font-black text-[#264653] tracking-tighter mb-4">MERAKI</h1>
+            <p class="text-[14px] font-bold text-[#9F522E] uppercase tracking-[0.25em] mb-12 whitespace-nowrap">Esencia
+                natural en tu mesa.</p>
+        </div>
+
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label for="mesa"
+                    class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 ml-2">Asignación de
+                    Mesa</label>
+                <div class="relative group">
+                    <span
+                        class="absolute inset-y-0 left-0 pl-5 flex items-center text-gray-400 group-focus-within:text-[#9F522E] transition-colors">
+                        <div class="h-1.5 w-full bg-[#E9C46A]"></div>
+                    </span>
+                    <select id="mesa" name="mesa" required
+                        class="block w-full pl-12 pr-4 py-5 bg-white border border-gray-100 rounded-[2rem] text-gray-900 focus:ring-4 focus:ring-[#9F522E]/10 focus:border-[#9F522E] transition-all outline-none text-xl font-black appearance-none">
+                        <option value="" disabled selected>Selecciona tu espacio</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full btn-sage text-white font-black py-5 rounded-[2rem] transition-all transform active:scale-95 flex items-center justify-center gap-3 text-lg">
+                <span>Explorar Carta</span>
+                <i class="fas fa-leaf animate-pulse"></i>
+            </button>
+        </form>
+
+        <div
+            class="mt-10 pt-8 border-t border-gray-100/50 flex flex-col items-center text-[10px] font-bold text-gray-400 tracking-widest uppercase">
+            <div class="flex gap-4 mb-4">
+                <a href="cocina.html" class="hover:text-[#2A9D8F] transition-colors">Cocina</a>
+                <a href="barra.html"
+                    class="hover:text-[#2A9D8F] transition-colors border-l pl-4 border-gray-200">Barra</a>
+                <a href="caja.html"
+                    class="hover:text-[#2A9D8F] transition-colors border-l pl-4 border-gray-200">Caja</a>
+                <a href="reportes.html"
+                    class="hover:text-[#2A9D8F] transition-colors border-l pl-4 border-gray-200">Reportes</a>
+                <a href="#" onclick="loginAdmin(event)"
+                    class="hover:text-[#2A9D8F] transition-colors border-l pl-4 border-gray-200 opacity-60">Admin</a>
+            </div>
+            <span>By DevtrendMX</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script>
+        async function cargarMesas() {
+            const select = document.getElementById('mesa');
+            try {
+                const { data, error } = await window.supabase
+                    .from('mesas')
+                    .select('*')
+                    .order('numero', { ascending: true });
+
+                if (error) throw error;
+
+                data.forEach(m => {
+                    const option = document.createElement('option');
+                    option.value = m.numero;
+                    // Guardamos el nombre en un atributo de datos para recuperarlo al enviar
+                    option.dataset.nombre = m.nombre || `Mesa ${m.numero}`;
+                    option.textContent = m.nombre || `Mesa ${m.numero}`;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error cargando mesas:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', cargarMesas);
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const select = document.getElementById('mesa');
+            const mesaNum = select.value;
+            const mesaNombre = select.options[select.selectedIndex].dataset.nombre;
+
+            if (mesaNum) {
+                localStorage.setItem('mesa_actual', mesaNum);
+                localStorage.setItem('mesa_nombre', mesaNombre);
+                window.location.href = 'menu.html';
+            }
+        });
+
+        function loginAdmin(e) {
+            e.preventDefault();
+            const pass = prompt("Ingrese la contraseña de administrador:");
+            if (pass === "Admeraki26") {
+                sessionStorage.setItem('admin_auth', 'true');
+                window.location.href = 'admin_menu.html';
+            } else if (pass !== null) {
+                alert("Contraseña incorrecta");
+            }
+        }
+    </script>
+</body>
+
+</html>
